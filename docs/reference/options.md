@@ -1864,6 +1864,124 @@ list of string
 
 
 
+## languages.rust.dist.enable
+
+
+
+Whether to enable dist (cargo-dist), which builds and publishes releases of Rust projects.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/dist.nix](../../modules/languages/rust/dist.nix)
+
+
+
+## languages.rust.dist.package
+
+
+
+The dist package. Setting it overrides ` version ` and the version ` configFile ` pins, and
+needs no nixpkgs-multiverse input.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+` cargo-dist ` at ` version `, or ` pkgs.cargo-dist `
+
+*Declared by:*
+ - [modules/languages/rust/dist.nix](../../modules/languages/rust/dist.nix)
+
+
+
+## languages.rust.dist.configFile
+
+
+
+The dist config to read ` cargo-dist-version ` from: ` [dist] ` in a ` dist-workspace.toml ` or
+` dist.toml `, or ` [workspace.metadata.dist] ` or ` [package.metadata.dist] ` in a ` Cargo.toml `.
+
+
+
+*Type:*
+null or absolute path
+
+
+
+*Default:*
+the dist config at the project root: ` dist-workspace.toml `, ` dist.toml `, or a ` Cargo.toml `
+with a dist table, in that order; null without one
+
+
+
+*Example:*
+
+```nix
+./release/dist-workspace.toml
+```
+
+*Declared by:*
+ - [modules/languages/rust/dist.nix](../../modules/languages/rust/dist.nix)
+
+
+
+## languages.rust.dist.version
+
+
+
+The dist version to install. dist only generates CI with the version its config pins, so
+it defaults to ` cargo-dist-version ` in ` configFile `.
+A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
+which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.cargo-dist ` is installed.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+the version of ` package ` when it is set, otherwise ` cargo-dist-version ` in ` configFile `, or
+null
+
+
+
+*Example:*
+
+```nix
+"0.32.0"
+```
+
+*Declared by:*
+ - [modules/languages/rust/dist.nix](../../modules/languages/rust/dist.nix)
+
+
+
 ## languages.tailwindcss.enable
 
 
