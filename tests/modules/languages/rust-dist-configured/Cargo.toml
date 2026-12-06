@@ -1,0 +1,5 @@
+[workspace]
+members = []
+
+[workspace.metadata.dist]
+cargo-dist-version = "0.1.0"

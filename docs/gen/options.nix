@@ -67,10 +67,31 @@ let
             visible = false;
           };
 
-          options.languages.rust = lib.mkOption {
-            type = lib.types.attrsOf lib.types.anything;
-            default = { };
-            visible = false;
+          # Stubs of devenv's own options: devenv-extras declares options under languages.rust.
+          options.languages.rust = {
+            enable = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              visible = false;
+            };
+
+            targets = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              visible = false;
+            };
+
+            toolchainFile = lib.mkOption {
+              type = lib.types.nullOr lib.types.path;
+              default = null;
+              visible = false;
+            };
+
+            toolchainPackage = lib.mkOption {
+              type = lib.types.package;
+              default = pkgs.rustc;
+              visible = false;
+            };
           };
 
           options.languages.zig = lib.mkOption {

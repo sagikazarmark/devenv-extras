@@ -31,6 +31,7 @@ Then enable the modules you need in `devenv.nix`:
   languages.dang.enable = true;
   # languages.tailwindcss.enable = true;
   # languages.php.frankenphp.enable = true;
+  # languages.rust.dist.enable = true;
   # browsers.firefox.enable = true;
   # dagger.enable = true;
   # dioxus.enable = true;
@@ -296,6 +297,30 @@ instead. The second argument takes `release` (default `true`; `false` builds
 with `--dev`), `buildFeatures`, `buildNoDefaultFeatures`, `rustPlatform`, and
 `workerBuildFlags` for more worker-build flags. Other arguments go to
 `rustPlatform.buildRustPackage`.
+
+### dist
+
+Add [dist](https://github.com/axodotdev/cargo-dist) (cargo-dist), which builds
+and publishes releases of Rust projects, to `languages.rust`:
+
+```nix
+languages.rust = {
+  enable = true;
+  dist.enable = true;
+};
+```
+
+dist refuses to generate CI with a version other than the one its config pins,
+so `languages.rust.dist.version` defaults to `cargo-dist-version` in the dist
+config at the project root: `[dist]` in `dist-workspace.toml` or `dist.toml`, or
+`[workspace.metadata.dist]` or `[package.metadata.dist]` in `Cargo.toml`, in the
+order dist looks for them. Point `languages.rust.dist.configFile` at another
+config. A version missing from nixpkgs comes from nixpkgs-multiverse, the same
+way as Dioxus. Without a config, `pkgs.cargo-dist` is installed.
+
+`languages.rust.dist.package` overrides the version, and needs no
+nixpkgs-multiverse input. `languages.rust.dist` does nothing while
+`languages.rust` is disabled.
 
 ### Rust cross-compilation
 

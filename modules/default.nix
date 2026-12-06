@@ -2,6 +2,7 @@
   imports = [
     ./languages/dang
     ./languages/php/frankenphp.nix
+    ./languages/rust/dist.nix
     ./languages/tailwindcss
     ./integrations/browsers.nix
     ./integrations/dagger.nix
