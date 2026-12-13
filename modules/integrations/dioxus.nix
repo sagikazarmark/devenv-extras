@@ -158,7 +158,7 @@ in
           }
           path
           (
-            builtins.removeAttrs args [
+            removeAttrs args [
               "platform"
               "fullstack"
               "release"

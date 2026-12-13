@@ -106,7 +106,7 @@ in
           }
           path
           (
-            builtins.removeAttrs args [
+            removeAttrs args [
               "release"
               "workerBuildFlags"
             ]
