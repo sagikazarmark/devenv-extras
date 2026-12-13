@@ -7,6 +7,7 @@
 
 let
   cfg = config.wrangler;
+  wasm = config.languages.rust.wasm;
 
   # Default ports count up from wrangler's own in the order of the workers, so they also differ with strict ports.
   workerIndex = name: lib.lists.findFirstIndex (n: n == name) 0 (lib.attrNames cfg.dev);
@@ -18,10 +19,10 @@ let
   workerBuildEnv = lib.optionalAttrs workerBuild.enable (
     {
       ESBUILD_BIN = lib.getExe workerBuild.esbuild.package;
-      WASM_OPT_BIN = lib.getExe' workerBuild.wasm-opt.package "wasm-opt";
+      WASM_OPT_BIN = lib.getExe' wasm.wasm-opt.package "wasm-opt";
     }
-    // lib.optionalAttrs (workerBuild.wasm-bindgen.version != null) {
-      WASM_BINDGEN_BIN = lib.getExe' workerBuild.wasm-bindgen.package "wasm-bindgen";
+    // lib.optionalAttrs (wasm.wasm-bindgen.version != null) {
+      WASM_BINDGEN_BIN = lib.getExe' wasm.wasm-bindgen.package "wasm-bindgen";
     }
   );
 

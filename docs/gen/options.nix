@@ -75,6 +75,12 @@ let
               visible = false;
             };
 
+            channel = lib.mkOption {
+              type = lib.types.str;
+              default = "nixpkgs";
+              visible = false;
+            };
+
             targets = lib.mkOption {
               type = lib.types.listOf lib.types.str;
               default = [ ];

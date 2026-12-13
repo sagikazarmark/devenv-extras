@@ -8,6 +8,7 @@
 
 let
   cfg = config.worker-build;
+  wasm = config.languages.rust.wasm;
 
   versions = import ../lib/versions.nix {
     inherit
@@ -62,38 +63,11 @@ in
       description = "The worker-build package. Setting it overrides `version`.";
     };
 
-    wasm-bindgen = {
-      version = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = versions.lockedVersion cfg.cargoLock "wasm-bindgen";
-        defaultText = lib.literalMD "the version of `wasm-bindgen` in Cargo.lock, or null";
-        description = ''
-          The wasm-bindgen-cli version that `import` builds with.
-          ${versions.versionDescription "wasm-bindgen"}
-          ${versions.sourceDescription "wasm-bindgen-cli"}
-        '';
-      };
-
-      package = lib.mkOption {
-        type = lib.types.package;
-        default = versions.versioned "wasm-bindgen-cli" cfg.wasm-bindgen.version;
-        defaultText = lib.literalMD "`wasm-bindgen-cli` at `version`, or `pkgs.wasm-bindgen-cli`";
-        description = "The wasm-bindgen-cli package that `import` builds with. Setting it overrides `version`.";
-      };
-    };
-
     esbuild.package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.esbuild;
       defaultText = lib.literalExpression "pkgs.esbuild";
       description = "The esbuild package that `import` builds with.";
-    };
-
-    wasm-opt.package = lib.mkOption {
-      type = lib.types.package;
-      default = pkgs.binaryen;
-      defaultText = lib.literalExpression "pkgs.binaryen";
-      description = "The binaryen package that provides wasm-opt for `import` builds.";
     };
 
     import = lib.mkOption {
@@ -116,9 +90,9 @@ in
 
             # worker-build downloads these unless they are set, which fails in the Nix sandbox.
             env = {
-              WASM_BINDGEN_BIN = lib.getExe' cfg.wasm-bindgen.package "wasm-bindgen";
+              WASM_BINDGEN_BIN = lib.getExe' wasm.wasm-bindgen.package "wasm-bindgen";
               ESBUILD_BIN = lib.getExe cfg.esbuild.package;
-              WASM_OPT_BIN = lib.getExe' cfg.wasm-opt.package "wasm-opt";
+              WASM_OPT_BIN = lib.getExe' wasm.wasm-opt.package "wasm-opt";
             };
 
             buildCommand = "worker-build ${
@@ -132,7 +106,7 @@ in
           }
           path
           (
-            builtins.removeAttrs args [
+            removeAttrs args [
               "release"
               "workerBuildFlags"
             ]
@@ -156,15 +130,8 @@ in
         Other arguments, such as `buildAndTestSubdir` for a crate in a workspace subdirectory or
         `buildInputs`, are passed to `rustPlatform.buildRustPackage`.
 
-        The devenv Rust toolchain needs the wasm32-unknown-unknown target:
-
         ```nix
-        languages.rust = {
-          enable = true;
-          channel = "stable";
-          targets = [ "wasm32-unknown-unknown" ];
-        };
-
+        worker-build.enable = true;
         outputs.worker = config.worker-build.import ./. { };
         ```
       '';
@@ -174,8 +141,9 @@ in
   config = lib.mkIf cfg.enable {
     packages = [ cfg.package ];
 
-    languages.rust.enable = lib.mkDefault true;
-
-    warnings = rust.wasmTargetWarnings "worker-build";
+    languages.rust = {
+      enable = lib.mkDefault true;
+      wasm = rust.wasmDefaults cfg.cargoLock;
+    };
   };
 }

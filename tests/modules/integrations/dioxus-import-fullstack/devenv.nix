@@ -3,11 +3,6 @@
 {
   packages = [ pkgs.curl ];
 
-  languages.rust = {
-    channel = "stable";
-    targets = [ "wasm32-unknown-unknown" ];
-  };
-
   dioxus.enable = true;
 
   # dx builds the server as well, because the fullstack feature of dioxus is enabled.
