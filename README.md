@@ -158,13 +158,16 @@ Disable the language server with
 ### Rust WebAssembly
 
 `languages.rust.wasm.enable` enables Rust and adds `wasm32-unknown-unknown`
-alongside your other targets. The two command-line tools are optional:
+alongside your other targets. Enable only the tools you need:
 
 ```nix
 languages.rust.wasm = {
   enable = true;
   wasm-bindgen.enable = true; # generate JavaScript bindings
   wasm-opt.enable = true;     # optimize WebAssembly with binaryen
+  wasm-pack.enable = true;    # package a crate for JavaScript
+  wasm-tools.enable = true;   # inspect and validate .wasm files
+  wasm-bindgen-test-runner.enable = true;
 };
 ```
 
@@ -183,7 +186,17 @@ toolchain.
 the module reads its version from `Cargo.lock` at the project root. Use
 `languages.rust.wasm.cargoLock` to select another file.
 
-Dioxus and worker-build each enable all three flags by default. Set either
+`wasm-bindgen-test-runner.enable` installs the same `wasm-bindgen-cli` package
+and sets `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER` so you can run
+`cargo test --target wasm32-unknown-unknown`. You don't need to enable
+`wasm-bindgen` separately. For the default Node.js test environment, add
+`languages.javascript.enable = true` or provide `node` on `PATH`.
+
+`wasm-pack` and `wasm-tools` use nixpkgs by default. Each accepts a `version`
+or a `package` override.
+
+Dioxus and worker-build each enable Rust WASM, `wasm-bindgen` and `wasm-opt`
+by default. Set either
 tool's `enable` to `false` to omit it from the shell. Their offline `import`
 builds still use the configured packages. Both integrations pass their
 `cargoLock` to `languages.rust.wasm.cargoLock` by default. If they use

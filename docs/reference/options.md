@@ -1953,6 +1953,40 @@ the version of ` wasm-bindgen ` in Cargo.lock, or null
 
 
 
+## languages.rust.wasm.wasm-bindgen-test-runner.enable
+
+
+
+Whether to enable wasm-bindgen-test-runner as Cargo’s runner for wasm32-unknown-unknown.
+This installs the configured ` wasm-bindgen ` package and sets
+` CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER ` in the shell.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
 ## languages.rust.wasm.wasm-opt.enable
 
 
@@ -2013,6 +2047,164 @@ package
 The binaryen version to install.
 A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
 which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.binaryen ` is installed.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-pack.enable
+
+
+
+Whether to enable wasm-pack to build and package Rust crates for JavaScript.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-pack.package
+
+
+
+The wasm-pack package that provides wasm-pack. Setting it overrides ` version `.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+` wasm-pack ` at ` version `, or ` pkgs.wasm-pack `
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-pack.version
+
+
+
+The wasm-pack version to install.
+A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
+which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.wasm-pack ` is installed.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-tools.enable
+
+
+
+Whether to enable wasm-tools to inspect and validate WebAssembly binaries.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-tools.package
+
+
+
+The wasm-tools package that provides wasm-tools. Setting it overrides ` version `.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+` wasm-tools ` at ` version `, or ` pkgs.wasm-tools `
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-tools.version
+
+
+
+The wasm-tools version to install.
+A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
+which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.wasm-tools ` is installed.
 
 
 
@@ -2804,8 +2996,6 @@ YAML 1.1 value
 
 ## services.litellm.settings.model_list
 
-
-
 Models served by the proxy, with model-specific configuration.
 
 
@@ -3006,6 +3196,8 @@ true
 
 
 ## services.openbao.host
+
+
 
 The host address the OpenBao server listens on.
 Wrap IPv6 addresses in brackets.

@@ -19,8 +19,14 @@ in
       message = "Rust WASM should add its target alongside existing targets.";
     }
     {
-      assertion = !rust.wasm.wasm-bindgen.enable && !rust.wasm.wasm-opt.enable;
-      message = "Standalone Rust WASM should leave both CLI tools opt-in.";
+      assertion =
+        !rust.wasm.wasm-bindgen.enable
+        && !rust.wasm.wasm-opt.enable
+        && !rust.wasm.wasm-pack.enable
+        && !rust.wasm.wasm-tools.enable
+        && !rust.wasm.wasm-bindgen-test-runner.enable
+        && !(config.env ? CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER);
+      message = "Standalone Rust WASM should leave the tools and Cargo runner opt-in.";
     }
   ];
 }

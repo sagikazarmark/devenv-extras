@@ -23,6 +23,26 @@ let
   lockedVersion = versions.lockedVersion cfg.cargoLock;
 
   inherit (import ../../lib/rust.nix { inherit pkgs lib config; }) wasmTarget;
+
+  toolOptions = name: attr: description: {
+    enable = lib.mkEnableOption description;
+
+    version = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = ''
+        The ${attr} version to install.
+        ${sourceDescription attr}
+      '';
+    };
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = versioned attr cfg.${name}.version;
+      defaultText = lib.literalMD "`${attr}` at `version`, or `pkgs.${attr}`";
+      description = "The ${attr} package that provides ${name}. Setting it overrides `version`.";
+    };
+  };
 in
 {
   options.languages.rust.wasm = {
@@ -55,25 +75,20 @@ in
       };
     };
 
-    wasm-opt = {
-      enable = lib.mkEnableOption "wasm-opt (from binaryen) to optimize WebAssembly";
+    wasm-bindgen-test-runner.enable = lib.mkEnableOption ''
+      wasm-bindgen-test-runner as Cargo's runner for wasm32-unknown-unknown.
+      This installs the configured `wasm-bindgen` package and sets
+      `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER` in the shell'';
 
-      version = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = ''
-          The binaryen version to install.
-          ${sourceDescription "binaryen"}
-        '';
-      };
+    wasm-opt = toolOptions "wasm-opt" "binaryen" "wasm-opt (from binaryen) to optimize WebAssembly";
 
-      package = lib.mkOption {
-        type = lib.types.package;
-        default = versioned "binaryen" cfg.wasm-opt.version;
-        defaultText = lib.literalMD "`binaryen` at `version`, or `pkgs.binaryen`";
-        description = "The binaryen package that provides wasm-opt. Setting it overrides `version`.";
-      };
-    };
+    wasm-pack =
+      toolOptions "wasm-pack" "wasm-pack"
+        "wasm-pack to build and package Rust crates for JavaScript";
+
+    wasm-tools =
+      toolOptions "wasm-tools" "wasm-tools"
+        "wasm-tools to inspect and validate WebAssembly binaries";
   };
 
   config = lib.mkIf cfg.enable {
@@ -85,7 +100,17 @@ in
     };
 
     packages =
-      lib.optional cfg.wasm-bindgen.enable cfg.wasm-bindgen.package
-      ++ lib.optional cfg.wasm-opt.enable cfg.wasm-opt.package;
+      lib.optional (
+        cfg.wasm-bindgen.enable || cfg.wasm-bindgen-test-runner.enable
+      ) cfg.wasm-bindgen.package
+      ++ lib.optional cfg.wasm-opt.enable cfg.wasm-opt.package
+      ++ lib.optional cfg.wasm-pack.enable cfg.wasm-pack.package
+      ++ lib.optional cfg.wasm-tools.enable cfg.wasm-tools.package;
+
+    env = lib.mkIf cfg.wasm-bindgen-test-runner.enable {
+      CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER = lib.mkDefault (
+        lib.getExe' cfg.wasm-bindgen.package "wasm-bindgen-test-runner"
+      );
+    };
   };
 }
