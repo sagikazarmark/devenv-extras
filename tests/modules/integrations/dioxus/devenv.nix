@@ -13,9 +13,9 @@
       assertion =
         config.dioxus.cargoLock == null
         && config.dioxus.version == null
-        && config.dioxus.wasm-bindgen.version == null
+        && config.languages.rust.wasm.wasm-bindgen.version == null
         && config.dioxus.esbuild.version == null
-        && config.dioxus.wasm-opt.version == null;
+        && config.languages.rust.wasm.wasm-opt.version == null;
       message = "Without a Cargo.lock, dioxus versions should default to null.";
     }
     {
@@ -23,16 +23,16 @@
       message = "dioxus.package should default to pkgs.dioxus-cli.";
     }
     {
-      assertion = config.dioxus.wasm-bindgen.package == pkgs.wasm-bindgen-cli;
-      message = "dioxus.wasm-bindgen.package should default to pkgs.wasm-bindgen-cli.";
+      assertion = config.languages.rust.wasm.wasm-bindgen.package == pkgs.wasm-bindgen-cli;
+      message = "languages.rust.wasm.wasm-bindgen.package should default to pkgs.wasm-bindgen-cli.";
     }
     {
       assertion = config.dioxus.esbuild.package == pkgs.esbuild;
       message = "dioxus.esbuild.package should default to pkgs.esbuild.";
     }
     {
-      assertion = config.dioxus.wasm-opt.package == pkgs.binaryen;
-      message = "dioxus.wasm-opt.package should default to pkgs.binaryen.";
+      assertion = config.languages.rust.wasm.wasm-opt.package == pkgs.binaryen;
+      message = "languages.rust.wasm.wasm-opt.package should default to pkgs.binaryen.";
     }
     {
       assertion = builtins.all (p: builtins.elem p config.packages) [
@@ -48,8 +48,10 @@
       message = "dioxus.enable should enable languages.rust.";
     }
     {
-      assertion = lib.any (lib.hasInfix "wasm32-unknown-unknown") config.warnings;
-      message = "dioxus should warn when the Rust toolchain does not have the wasm32-unknown-unknown target.";
+      assertion =
+        config.languages.rust.wasm.enable
+        && builtins.elem "wasm32-unknown-unknown" config.languages.rust.targets;
+      message = "dioxus should enable Rust WebAssembly support.";
     }
     {
       # Only evaluated, not built.

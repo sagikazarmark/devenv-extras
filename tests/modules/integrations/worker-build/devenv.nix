@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }:
@@ -19,16 +18,22 @@
       message = "worker-build.package should default to pkgs.worker-build.";
     }
     {
-      assertion = builtins.elem config.worker-build.package config.packages;
-      message = "worker-build.enable should install worker-build.";
+      assertion = builtins.all (p: builtins.elem p config.packages) [
+        config.worker-build.package
+        pkgs.wasm-bindgen-cli
+        pkgs.binaryen
+      ];
+      message = "worker-build.enable should install worker-build, wasm-bindgen-cli and binaryen.";
     }
     {
       assertion = config.languages.rust.enable;
       message = "worker-build.enable should enable languages.rust.";
     }
     {
-      assertion = lib.any (lib.hasInfix "wasm32-unknown-unknown") config.warnings;
-      message = "worker-build should warn when the Rust toolchain does not have the wasm32-unknown-unknown target.";
+      assertion =
+        config.languages.rust.wasm.enable
+        && builtins.elem "wasm32-unknown-unknown" config.languages.rust.targets;
+      message = "worker-build should enable Rust WebAssembly support.";
     }
     {
       # Only evaluated, not built.

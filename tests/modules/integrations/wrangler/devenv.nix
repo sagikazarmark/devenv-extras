@@ -7,11 +7,6 @@ in
 {
   packages = [ pkgs.curl ];
 
-  languages.rust = {
-    channel = "stable";
-    targets = [ "wasm32-unknown-unknown" ];
-  };
-
   worker-build.enable = true;
 
   # api defines the Counter Durable Object, and app uses it with script_name = "api".
@@ -43,7 +38,7 @@ in
     }
     {
       assertion =
-        api.env.WASM_BINDGEN_BIN == "${config.worker-build.wasm-bindgen.package}/bin/wasm-bindgen";
+        api.env.WASM_BINDGEN_BIN == "${config.languages.rust.wasm.wasm-bindgen.package}/bin/wasm-bindgen";
       message = "worker-build should use wasm-bindgen from Nix in wrangler dev.";
     }
   ];

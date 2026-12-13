@@ -1,11 +1,6 @@
-{ config, lib, ... }:
+{ config, ... }:
 
 {
-  languages.rust = {
-    channel = "stable";
-    targets = [ "wasm32-unknown-unknown" ];
-  };
-
   languages.tailwindcss.enable = true;
 
   dioxus.enable = true;
@@ -23,8 +18,8 @@
       message = "dioxus.enable should enable languages.rust.";
     }
     {
-      assertion = !lib.any (lib.hasInfix "wasm32-unknown-unknown") config.warnings;
-      message = "dioxus should not warn when the Rust toolchain has the wasm32-unknown-unknown target.";
+      assertion = config.languages.rust.targets == [ "wasm32-unknown-unknown" ];
+      message = "dioxus should add the WebAssembly target automatically.";
     }
   ];
 }

@@ -1,11 +1,6 @@
-{ config, lib, ... }:
+{ config, ... }:
 
 {
-  languages.rust = {
-    channel = "stable";
-    targets = [ "wasm32-unknown-unknown" ];
-  };
-
   worker-build.enable = true;
 
   outputs.worker = config.worker-build.import ./. {
@@ -21,12 +16,12 @@
       message = "worker-build.enable should enable languages.rust.";
     }
     {
-      assertion = !lib.any (lib.hasInfix "wasm32-unknown-unknown") config.warnings;
-      message = "worker-build should not warn when the Rust toolchain has the wasm32-unknown-unknown target.";
+      assertion = config.languages.rust.targets == [ "wasm32-unknown-unknown" ];
+      message = "worker-build should add the WebAssembly target automatically.";
     }
     {
-      assertion = config.worker-build.wasm-bindgen.version == "0.2.129";
-      message = "worker-build.wasm-bindgen.version should default to the wasm-bindgen version in Cargo.lock.";
+      assertion = config.languages.rust.wasm.wasm-bindgen.version == "0.2.129";
+      message = "languages.rust.wasm.wasm-bindgen.version should default to the wasm-bindgen version in Cargo.lock.";
     }
   ];
 }

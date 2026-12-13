@@ -20,21 +20,19 @@ let
   '';
 in
 rec {
-  inherit rustSnippet;
+  inherit rustSnippet wasmTarget;
+
+  # Both web integrations need the same shell tools and lockfile as their offline builds.
+  wasmDefaults = cargoLock: {
+    enable = lib.mkDefault true;
+    cargoLock = lib.mkIf (cargoLock != null) (lib.mkDefault cargoLock);
+    wasm-bindgen.enable = lib.mkDefault true;
+    wasm-opt.enable = lib.mkDefault true;
+  };
 
   # Whether the devenv Rust toolchain can build for `target`.
   # A toolchain file is not checked: it may list the target itself.
   hasTarget = target: rust.toolchainFile != null || builtins.elem target rust.targets;
-
-  # A warning for when the devenv Rust toolchain cannot build WebAssembly.
-  wasmTargetWarnings =
-    tool:
-    lib.optional (rust.enable && rust.toolchainFile == null && !builtins.elem wasmTarget rust.targets)
-      ''
-        ${tool} builds WebAssembly, but the devenv Rust toolchain does not have the ${wasmTarget} target. Add it with:
-
-        ${rustSnippet wasmTarget}
-      '';
 
   # The `rustPlatform` argument, or one made from the devenv Rust toolchain.
   # `name` and `target` are for the error message when the devenv Rust toolchain is off.

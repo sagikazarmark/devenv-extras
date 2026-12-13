@@ -32,6 +32,7 @@ Then enable the modules you need in `devenv.nix`:
   # languages.tailwindcss.enable = true;
   # languages.php.frankenphp.enable = true;
   # languages.rust.dist.enable = true;
+  # languages.rust.wasm.enable = true;
   # browsers.firefox.enable = true;
   # dagger.enable = true;
   # dioxus.enable = true;
@@ -154,6 +155,40 @@ and why multiple search paths or symlink trees are not equivalent to this layout
 Disable the language server with
 `vale.lsp.enable = false`, or the hook with `git-hooks.hooks.vale.enable = false`.
 
+### Rust WebAssembly
+
+`languages.rust.wasm.enable` enables Rust and adds `wasm32-unknown-unknown`
+alongside your other targets. The two command-line tools are optional:
+
+```nix
+languages.rust.wasm = {
+  enable = true;
+  wasm-bindgen.enable = true; # generate JavaScript bindings
+  wasm-opt.enable = true;     # optimize WebAssembly with binaryen
+};
+```
+
+The module defaults to the `stable` channel because `nixpkgs` cannot add
+targets. Add the Rust overlay if your project doesn't already have it:
+
+```sh
+devenv inputs add rust-overlay github:oxalica/rust-overlay --follows nixpkgs
+```
+
+If you set `languages.rust.toolchainFile`, list `wasm32-unknown-unknown` in
+that file instead. Set `languages.rust.enable = false` to use an external
+toolchain.
+
+`wasm-bindgen-cli` must match the `wasm-bindgen` crate exactly. By default,
+the module reads its version from `Cargo.lock` at the project root. Use
+`languages.rust.wasm.cargoLock` to select another file.
+
+Dioxus and worker-build each enable all three flags by default. Set either
+tool's `enable` to `false` to omit it from the shell. Their offline `import`
+builds still use the configured packages. Both integrations pass their
+`cargoLock` to `languages.rust.wasm.cargoLock` by default. If they use
+different lockfiles, set the shared option explicitly.
+
 ### Dioxus
 
 Add the [Dioxus](https://dioxuslabs.com/) CLI (`dx`) and the tools it runs:
@@ -164,9 +199,8 @@ does not download esbuild or `wasm-opt` itself:
 dioxus.enable = true;
 ```
 
-`dx` and `wasm-bindgen-cli` must match the `dioxus` and `wasm-bindgen` crates
-exactly, so `dioxus.version` and `dioxus.wasm-bindgen.version` default to the
-versions in `Cargo.lock` at the project root. Point `dioxus.cargoLock` at another
+`dx` must match the `dioxus` crate exactly, so `dioxus.version` defaults to its
+version in `Cargo.lock` at the project root. Point `dioxus.cargoLock` at another
 lockfile, for example in a workspace subdirectory. Without a lockfile, the
 versions are null and `pkgs.dioxus-cli` and `pkgs.wasm-bindgen-cli` are installed.
 
@@ -179,22 +213,10 @@ devenv's `multiverse` argument, which needs the input:
 devenv inputs add nixpkgs-multiverse github:fzakaria/nixpkgs-multiverse
 ```
 
-Set `dioxus.esbuild.version` or `dioxus.wasm-opt.version` (a binaryen version) to
-pin those the same way. Each tool also has a `package` option that overrides its
-version, and `dioxus.wasm-bindgen.enable`, `dioxus.esbuild.enable` and
-`dioxus.wasm-opt.enable` turn the extra tools off.
-
-`dioxus.enable` also enables `languages.rust` by default; set
-`languages.rust.enable = false` to use a toolchain from outside devenv. Building
-for the web needs the `wasm32-unknown-unknown` target, which the default
-`nixpkgs` channel cannot add, so devenv warns until the toolchain has it:
-
-```nix
-languages.rust = {
-  channel = "stable";
-  targets = [ "wasm32-unknown-unknown" ];
-};
-```
+Set `dioxus.esbuild.version` or `languages.rust.wasm.wasm-opt.version` (a
+binaryen version) to pin those the same way. Each tool also has a `package` option that overrides its
+version. Disable esbuild with `dioxus.esbuild.enable = false`. See
+[Rust WebAssembly](#rust-webassembly) for the Rust toolchain and shared tools.
 
 `dioxus.serve.enable` adds a `dioxus` process that runs `dx serve`, which
 rebuilds and hot-reloads the app as you edit it:
@@ -280,8 +302,8 @@ same way as Dioxus: set `worker-build.cargoLock` to read another lockfile, and a
 version missing from nixpkgs comes from nixpkgs-multiverse. Without a lockfile,
 `pkgs.worker-build` is installed. `worker-build.package` overrides the version.
 
-Like Dioxus, `worker-build.enable` enables `languages.rust` by default and
-warns until the toolchain has the `wasm32-unknown-unknown` target.
+Like Dioxus, `worker-build.enable` enables [Rust WebAssembly](#rust-webassembly)
+and both of its tools by default.
 
 `worker-build.import` builds a worker the same way as `dioxus.import`, and
 returns the contents of worker-build's `build` directory:
@@ -291,8 +313,8 @@ outputs.worker = config.worker-build.import ./. { };
 ```
 
 worker-build would download wasm-bindgen, esbuild and `wasm-opt`, so the build
-points it at `worker-build.wasm-bindgen.package` (matching `wasm-bindgen` in
-`Cargo.lock`), `worker-build.esbuild.package` and `worker-build.wasm-opt.package`
+points it at `languages.rust.wasm.wasm-bindgen.package` (matching `wasm-bindgen` in
+`Cargo.lock`), `worker-build.esbuild.package` and `languages.rust.wasm.wasm-opt.package`
 instead. The second argument takes `release` (default `true`; `false` builds
 with `--dev`), `buildFeatures`, `buildNoDefaultFeatures`, `rustPlatform`, and
 `workerBuildFlags` for more worker-build flags. Other arguments go to

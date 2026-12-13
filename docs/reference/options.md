@@ -1056,15 +1056,8 @@ The arguments are:
 Other arguments, such as ` buildAndTestSubdir ` for a crate in a workspace subdirectory or
 ` buildInputs ` for the server’s system libraries, are passed to ` rustPlatform.buildRustPackage `.
 
-The devenv Rust toolchain needs the wasm32-unknown-unknown target:
-
 ```nix
-languages.rust = {
-  enable = true;
-  channel = "stable";
-  targets = [ "wasm32-unknown-unknown" ];
-};
-
+dioxus.enable = true;
 outputs.web = config.dioxus.import ./. { };
 ```
 
@@ -1260,163 +1253,6 @@ null or string
 
 *Default:*
 the version of ` dioxus ` in Cargo.lock, or null
-
-*Declared by:*
- - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
-
-
-
-## dioxus.wasm-bindgen.enable
-
-
-
-Whether to enable wasm-bindgen-cli, which dx and wasm-bindgen-test-runner need at the crate’s exact version.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-
-
-*Example:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
-
-
-
-## dioxus.wasm-bindgen.package
-
-
-
-The wasm-bindgen-cli package. Setting it overrides ` version `.
-
-
-
-*Type:*
-package
-
-
-
-*Default:*
-` wasm-bindgen-cli ` at ` version `, or ` pkgs.wasm-bindgen-cli `
-
-*Declared by:*
- - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
-
-
-
-## dioxus.wasm-bindgen.version
-
-
-
-The version to install. It must match the ` wasm-bindgen ` crate exactly.
-Defaults to the version of ` wasm-bindgen ` in Cargo.lock, if there is one.
-
-A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
-which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.wasm-bindgen-cli ` is installed.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-the version of ` wasm-bindgen ` in Cargo.lock, or null
-
-*Declared by:*
- - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
-
-
-
-## dioxus.wasm-opt.enable
-
-
-
-Whether to enable wasm-opt (from binaryen), which dx uses to optimize WebAssembly. The Nix build of dx does not download wasm-opt itself.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-
-
-*Example:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
-
-
-
-## dioxus.wasm-opt.package
-
-
-
-The binaryen package that provides wasm-opt. Setting it overrides ` version `.
-
-
-
-*Type:*
-package
-
-
-
-*Default:*
-` binaryen ` at ` version `, or ` pkgs.binaryen `
-
-*Declared by:*
- - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
-
-
-
-## dioxus.wasm-opt.version
-
-
-
-The binaryen version to install.
-A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
-which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.binaryen ` is installed.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-
-```nix
-null
-```
 
 *Declared by:*
  - [modules/integrations/dioxus.nix](../../modules/integrations/dioxus.nix)
@@ -1979,6 +1815,220 @@ null
 
 *Declared by:*
  - [modules/languages/rust/dist.nix](../../modules/languages/rust/dist.nix)
+
+
+
+## languages.rust.wasm.enable
+
+
+
+Whether to enable Rust WebAssembly support for wasm32-unknown-unknown.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.cargoLock
+
+
+
+The Cargo.lock to read the wasm-bindgen versions from.
+When null, Cargo.lock at the project root is used if it exists.
+
+
+
+*Type:*
+null or absolute path
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-bindgen.enable
+
+
+
+Whether to enable wasm-bindgen-cli, including wasm-bindgen-test-runner.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-bindgen.package
+
+
+
+The wasm-bindgen-cli package. Setting it overrides ` version `.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+` wasm-bindgen-cli ` at ` version `, or ` pkgs.wasm-bindgen-cli `
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-bindgen.version
+
+
+
+The version to install. It must match the ` wasm-bindgen ` crate exactly.
+Defaults to the version of ` wasm-bindgen ` in Cargo.lock, if there is one.
+
+A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
+which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.wasm-bindgen-cli ` is installed.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+the version of ` wasm-bindgen ` in Cargo.lock, or null
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-opt.enable
+
+
+
+Whether to enable wasm-opt (from binaryen) to optimize WebAssembly.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-opt.package
+
+
+
+The binaryen package that provides wasm-opt. Setting it overrides ` version `.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+` binaryen ` at ` version `, or ` pkgs.binaryen `
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
+
+
+
+## languages.rust.wasm.wasm-opt.version
+
+
+
+The binaryen version to install.
+A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
+which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.binaryen ` is installed.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+*Declared by:*
+ - [modules/languages/rust/wasm.nix](../../modules/languages/rust/wasm.nix)
 
 
 
@@ -2957,8 +3007,6 @@ true
 
 ## services.openbao.host
 
-
-
 The host address the OpenBao server listens on.
 Wrap IPv6 addresses in brackets.
 
@@ -3121,6 +3169,8 @@ string
 
 
 ## services.openbao.initialize.\*.requests.\*.path
+
+
 
 The API path of the request, without the ` /v1/ ` prefix.
 
@@ -4676,15 +4726,8 @@ The arguments are:
 Other arguments, such as ` buildAndTestSubdir ` for a crate in a workspace subdirectory or
 ` buildInputs `, are passed to ` rustPlatform.buildRustPackage `.
 
-The devenv Rust toolchain needs the wasm32-unknown-unknown target:
-
 ```nix
-languages.rust = {
-  enable = true;
-  channel = "stable";
-  targets = [ "wasm32-unknown-unknown" ];
-};
-
+worker-build.enable = true;
 outputs.worker = config.worker-build.import ./. { };
 ```
 
@@ -4722,77 +4765,6 @@ null or string
 
 *Default:*
 the version of ` worker ` in Cargo.lock, or null
-
-*Declared by:*
- - [modules/integrations/worker-build.nix](../../modules/integrations/worker-build.nix)
-
-
-
-## worker-build.wasm-bindgen.package
-
-
-
-The wasm-bindgen-cli package that ` import ` builds with. Setting it overrides ` version `.
-
-
-
-*Type:*
-package
-
-
-
-*Default:*
-` wasm-bindgen-cli ` at ` version `, or ` pkgs.wasm-bindgen-cli `
-
-*Declared by:*
- - [modules/integrations/worker-build.nix](../../modules/integrations/worker-build.nix)
-
-
-
-## worker-build.wasm-bindgen.version
-
-
-
-The wasm-bindgen-cli version that ` import ` builds with.
-The version to install. It must match the ` wasm-bindgen ` crate exactly.
-Defaults to the version of ` wasm-bindgen ` in Cargo.lock, if there is one.
-
-A version is installed from nixpkgs if it has it, otherwise from nixpkgs-multiverse,
-which needs the ` nixpkgs-multiverse ` input. When null, ` pkgs.wasm-bindgen-cli ` is installed.
-
-
-
-*Type:*
-null or string
-
-
-
-*Default:*
-the version of ` wasm-bindgen ` in Cargo.lock, or null
-
-*Declared by:*
- - [modules/integrations/worker-build.nix](../../modules/integrations/worker-build.nix)
-
-
-
-## worker-build.wasm-opt.package
-
-
-
-The binaryen package that provides wasm-opt for ` import ` builds.
-
-
-
-*Type:*
-package
-
-
-
-*Default:*
-
-```nix
-pkgs.binaryen
-```
 
 *Declared by:*
  - [modules/integrations/worker-build.nix](../../modules/integrations/worker-build.nix)

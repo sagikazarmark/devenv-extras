@@ -3,11 +3,6 @@
 {
   packages = [ pkgs.curl ];
 
-  languages.rust = {
-    channel = "stable";
-    targets = [ "wasm32-unknown-unknown" ];
-  };
-
   dioxus = {
     enable = true;
     serve.enable = true;
