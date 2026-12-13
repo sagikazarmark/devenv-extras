@@ -62,13 +62,17 @@ webdriver() {
   [ "$title" = "browsers fixture" ] || fail "$driver" "unexpected title: $title"
 }
 
-# The launcher on macOS, Firefox itself on Linux.
-firefox --version | grep -q 'Mozilla Firefox'
+if [[ -n "${FIREFOX_BIN:-}" ]]; then
+  # The launcher on macOS, Firefox itself on Linux.
+  firefox --version | grep -q 'Mozilla Firefox'
 
-webdriver geckodriver "$(
-  jq -n --arg binary "$FIREFOX_BIN" \
-    '{browserName: "firefox", "moz:firefoxOptions": {binary: $binary, args: ["-headless"]}}'
-)"
+  webdriver geckodriver "$(
+    jq -n --arg binary "$FIREFOX_BIN" \
+      '{browserName: "firefox", "moz:firefoxOptions": {binary: $binary, args: ["-headless"]}}'
+  )"
+else
+  echo "Skipping Firefox WebDriver (Firefox build broken on aarch64-linux)"
+fi
 
 # CI runners do not allow the Chrome sandbox.
 webdriver chromedriver "$(

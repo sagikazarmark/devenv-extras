@@ -27,6 +27,13 @@
     while IFS= read -r config; do
       fixture="''${config%/devenv.nix}"
       name="''${fixture#"$repo_root/tests/"}"
+      # TODO: RE-ENABLE THE FIREFOX PUPPETEER FIXTURE when Firefox builds on aarch64-linux.
+      # https://github.com/sagikazarmark/devenv-extras/actions/runs/49102844734/job/151044675241
+      if [[ "${pkgs.stdenv.hostPlatform.system}" == aarch64-linux && "$name" == modules/integrations/browsers-puppeteer ]]; then
+        echo "==> skipping $name (Firefox build broken on aarch64-linux)"
+        continue
+      fi
+
       found=1
 
       workdir="$tmp_root/$name"
