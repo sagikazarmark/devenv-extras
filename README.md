@@ -56,6 +56,37 @@ If you only need modules that do not require an overlay, you can also add
 
 ## Options
 
+### CI
+
+Use the `ci` module argument to check for CI (`ci.enabled`) or specifically
+for GitHub Actions (`ci.github.enabled`):
+
+```nix
+{ ci, ... }:
+
+{
+  dotenv.enable = !ci.enabled;
+}
+```
+
+`ci.enabled` defaults to true when `CI=true` or GitHub Actions is detected
+(`GITHUB_ACTIONS=true`). In GitHub Actions, `ci.github` also exposes
+`actor`, `event.name`, `ref.full`, `ref.name`, `repository`, `sha` and `job.id`
+from the [runner's default environment variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
+These strings default to `""` outside GitHub Actions or when the variable is
+unset.
+
+`ci` is shorthand for `config.integrations.ci`. To simulate GitHub Actions
+locally, set `integrations.ci.github.enabled = true;` in `devenv.nix`.
+
+#### CI defaults
+
+When `ci.enabled` and `ci.defaults.enable` are true, projects with
+`languages.rust.enable` get `CARGO_TERM_COLOR=always` so Cargo keeps colors
+in CI logs. Override it with `env.CARGO_TERM_COLOR = "never";` or set
+`integrations.ci.defaults.enable = false;` to disable all CI defaults while keeping
+CI detection available.
+
 ### Vale
 
 Enable Vale, its language server, and the built-in git hook:
