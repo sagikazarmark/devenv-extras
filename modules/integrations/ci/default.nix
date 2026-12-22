@@ -1,11 +1,13 @@
 { config, lib, ... }:
 
 let
+  cfg = config.integrations.ci;
+
   githubString =
     variable: description:
     lib.mkOption {
       type = lib.types.str;
-      default = if config.ciContext.github.enabled then builtins.getEnv variable else "";
+      default = if cfg.github.enabled then builtins.getEnv variable else "";
       defaultText = lib.literalExpression ''if ci.github.enabled then builtins.getEnv "${variable}" else ""'';
       inherit description;
     };
@@ -14,12 +16,12 @@ in
   imports = [ ./defaults/languages/rust.nix ];
 
   # devenv reserves config.ci for the list of packages built by ciDerivation.
-  config._module.args.ci = config.ciContext;
+  config._module.args.ci = cfg;
 
-  options.ciContext = {
+  options.integrations.ci = {
     enabled = lib.mkOption {
       type = lib.types.bool;
-      default = builtins.getEnv "CI" == "true" || config.ciContext.github.enabled;
+      default = builtins.getEnv "CI" == "true" || cfg.github.enabled;
       defaultText = lib.literalExpression ''builtins.getEnv "CI" == "true" || ci.github.enabled'';
       description = "Whether devenv is running in CI.";
     };

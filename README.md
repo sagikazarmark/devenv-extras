@@ -76,16 +76,15 @@ from the [runner's default environment variables](https://docs.github.com/en/act
 These strings default to `""` outside GitHub Actions or when the variable is
 unset.
 
-`ci` is shorthand for `config.ciContext`. Override the defaults in `devenv.nix`
-with options such as `ciContext.github.enabled = true;` to simulate GitHub
-Actions locally.
+`ci` is shorthand for `config.integrations.ci`. To simulate GitHub Actions
+locally, set `integrations.ci.github.enabled = true;` in `devenv.nix`.
 
 #### CI defaults
 
 When `ci.enabled` and `ci.defaults.enable` are true, projects with
 `languages.rust.enable` get `CARGO_TERM_COLOR=always` so Cargo keeps colors
 in CI logs. Override it with `env.CARGO_TERM_COLOR = "never";` or set
-`ciContext.defaults.enable = false;` to disable all CI defaults while keeping
+`integrations.ci.defaults.enable = false;` to disable all CI defaults while keeping
 CI detection available.
 
 ### Vale

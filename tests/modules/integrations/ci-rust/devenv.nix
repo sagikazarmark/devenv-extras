@@ -9,7 +9,7 @@ let
   withSettings = settings: (extendModules { modules = [ settings ]; }).config.env;
 in
 {
-  ciContext.enabled = lib.mkDefault true;
+  integrations.ci.enabled = lib.mkDefault true;
   languages.rust.enable = lib.mkDefault true;
 
   assertions = [
@@ -22,11 +22,11 @@ in
       message = "An explicit Cargo color setting should take precedence over CI defaults.";
     }
     {
-      assertion = !(withSettings { ciContext.defaults.enable = false; } ? CARGO_TERM_COLOR);
+      assertion = !(withSettings { integrations.ci.defaults.enable = false; } ? CARGO_TERM_COLOR);
       message = "Disabling CI defaults should leave Cargo colors unset.";
     }
     {
-      assertion = !(withSettings { ciContext.enabled = false; } ? CARGO_TERM_COLOR);
+      assertion = !(withSettings { integrations.ci.enabled = false; } ? CARGO_TERM_COLOR);
       message = "CI defaults should not apply outside CI.";
     }
     {
