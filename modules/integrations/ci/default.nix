@@ -11,6 +11,8 @@ let
     };
 in
 {
+  imports = [ ./defaults/languages/rust.nix ];
+
   # devenv reserves config.ci for the list of packages built by ciDerivation.
   config._module.args.ci = config.ciContext;
 
@@ -20,6 +22,12 @@ in
       default = builtins.getEnv "CI" == "true" || config.ciContext.github.enabled;
       defaultText = lib.literalExpression ''builtins.getEnv "CI" == "true" || ci.github.enabled'';
       description = "Whether devenv is running in CI.";
+    };
+
+    defaults.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Apply CI-specific defaults when running in CI.";
     };
 
     github = {

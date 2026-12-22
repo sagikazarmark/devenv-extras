@@ -80,6 +80,14 @@ unset.
 with options such as `ciContext.github.enabled = true;` to simulate GitHub
 Actions locally.
 
+#### CI defaults
+
+When `ci.enabled` and `ci.defaults.enable` are true, projects with
+`languages.rust.enable` get `CARGO_TERM_COLOR=always` so Cargo keeps colors
+in CI logs. Override it with `env.CARGO_TERM_COLOR = "never";` or set
+`ciContext.defaults.enable = false;` to disable all CI defaults while keeping
+CI detection available.
+
 ### Vale
 
 Enable Vale, its language server, and the built-in git hook:

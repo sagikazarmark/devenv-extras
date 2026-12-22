@@ -738,7 +738,31 @@ builtins.getEnv "CI" == "true" || ci.github.enabled
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
+
+
+
+## ciContext.defaults.enable
+
+
+
+Apply CI-specific defaults when running in CI.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -762,7 +786,7 @@ builtins.getEnv "GITHUB_ACTIONS" == "true"
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -786,7 +810,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_ACTOR" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -810,7 +834,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_EVENT_NAME" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -834,7 +858,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_JOB" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -858,7 +882,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_REF" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -882,7 +906,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_REF_NAME" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -906,7 +930,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_REPOSITORY" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
@@ -930,7 +954,7 @@ if ci.github.enabled then builtins.getEnv "GITHUB_SHA" else ""
 ```
 
 *Declared by:*
- - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+ - [modules/integrations/ci](../../modules/integrations/ci)
 
 
 
