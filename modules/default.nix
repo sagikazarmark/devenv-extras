@@ -6,6 +6,7 @@
     ./languages/rust/wasm.nix
     ./languages/tailwindcss
     ./integrations/browsers.nix
+    ./integrations/ci.nix
     ./integrations/dagger.nix
     ./integrations/dioxus.nix
     ./integrations/php-ext-rs

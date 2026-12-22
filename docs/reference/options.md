@@ -718,6 +718,222 @@ one of “chrome”, “firefox”
 
 
 
+## ciContext.enabled
+
+
+
+Whether devenv is running in CI.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+builtins.getEnv "CI" == "true" || ci.github.enabled
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.enabled
+
+
+
+Whether devenv is running in GitHub Actions.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+builtins.getEnv "GITHUB_ACTIONS" == "true"
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.actor
+
+
+
+The account that triggered the initial workflow run.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_ACTOR" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.event.name
+
+
+
+The event that triggered the workflow.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_EVENT_NAME" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.job.id
+
+
+
+The job ID defined in the workflow file.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_JOB" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.ref.full
+
+
+
+The fully qualified Git ref for the workflow run.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_REF" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.ref.name
+
+
+
+The short name of the Git ref for the workflow run.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_REF_NAME" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.repository
+
+
+
+The repository in ` owner/name ` format.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_REPOSITORY" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
+## ciContext.github.sha
+
+
+
+The commit SHA for the workflow run.
+
+
+
+*Type:*
+string
+
+
+
+*Default:*
+
+```nix
+if ci.github.enabled then builtins.getEnv "GITHUB_SHA" else ""
+```
+
+*Declared by:*
+ - [modules/integrations/ci.nix](../../modules/integrations/ci.nix)
+
+
+
 ## dagger.enable
 
 

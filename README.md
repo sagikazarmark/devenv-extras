@@ -56,6 +56,30 @@ If you only need modules that do not require an overlay, you can also add
 
 ## Options
 
+### CI
+
+Use the `ci` module argument to check for CI (`ci.enabled`) or specifically
+for GitHub Actions (`ci.github.enabled`):
+
+```nix
+{ ci, ... }:
+
+{
+  dotenv.enable = !ci.enabled;
+}
+```
+
+`ci.enabled` defaults to true when `CI=true` or GitHub Actions is detected
+(`GITHUB_ACTIONS=true`). In GitHub Actions, `ci.github` also exposes
+`actor`, `event.name`, `ref.full`, `ref.name`, `repository`, `sha` and `job.id`
+from the [runner's default environment variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables).
+These strings default to `""` outside GitHub Actions or when the variable is
+unset.
+
+`ci` is shorthand for `config.ciContext`. Override the defaults in `devenv.nix`
+with options such as `ciContext.github.enabled = true;` to simulate GitHub
+Actions locally.
+
 ### Vale
 
 Enable Vale, its language server, and the built-in git hook:
