@@ -1,0 +1,11 @@
+namespace hello
+
+fn greeting() -> str { "Hello from Blood!\n" }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greeting())?
+}
+
+test "greeting ends with a newline" {
+    assert greeting().ends_with("\n")
+}

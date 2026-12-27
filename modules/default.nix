@@ -1,5 +1,6 @@
 {
   imports = [
+    ./languages/blood.nix
     ./languages/dang
     ./languages/php/frankenphp.nix
     ./languages/rust/dist.nix

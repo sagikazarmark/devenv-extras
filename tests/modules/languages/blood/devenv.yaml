@@ -1,0 +1,16 @@
+inputs:
+  nixpkgs:
+    url: github:cachix/devenv-nixpkgs/rolling
+  blood-nix:
+    url: github:grisetio/blood-nix
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  devenv-extras:
+    url: github:sagikazarmark/devenv-extras
+    flake: false
+
+imports:
+  - devenv-extras/modules
+
+strict_ports: true
