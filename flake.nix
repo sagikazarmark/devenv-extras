@@ -23,6 +23,7 @@
       # Build helpers, which are not packages.
       buildersFor = pkgs: {
         buildPhpRustExtension = pkgs.callPackage ./modules/integrations/php-ext-rs/build.nix { };
+        mkReleaseArtifacts = pkgs.callPackage ./packages/mk-release-artifacts.nix { };
       };
     in
     {
@@ -38,7 +39,13 @@
         inherit (packagesFor final) sandbox-agent;
       };
 
-      overlays.php-ext-rs = final: _prev: buildersFor final;
+      overlays.php-ext-rs = final: _prev: {
+        inherit (buildersFor final) buildPhpRustExtension;
+      };
+
+      overlays.release = final: _prev: {
+        inherit (buildersFor final) mkReleaseArtifacts;
+      };
 
       overlays.default = final: _prev: packagesFor final // buildersFor final;
 
@@ -55,7 +62,10 @@
         let
           pkgs = import nixpkgs {
             inherit system;
-            overlays = [ self.overlays.php-ext-rs ];
+            overlays = [
+              self.overlays.php-ext-rs
+              self.overlays.release
+            ];
           };
 
           fixture = ./tests/modules/integrations/php-ext-rs-import;
@@ -77,6 +87,7 @@
         in
         {
           inherit (self.packages.${system}) dang lightpanda-bin sandbox-agent;
+          release = import ./tests/release.nix { inherit pkgs; };
         }
         # nixpkgs may not have PHP for every system.
         // lib.optionalAttrs (builtins.tryEval pkgs.php84.drvPath).success {
