@@ -1499,6 +1499,172 @@ if ci.github.enabled then builtins.getEnv "GITHUB_SHA" else ""
 
 
 
+## languages.blood.enable
+
+
+
+Whether to enable tools for Blood development.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/blood.nix](../../modules/languages/blood.nix)
+
+
+
+## languages.blood.package
+
+
+
+The Blood compiler package. Setting it overrides ` version `.
+
+
+
+*Type:*
+package
+
+
+
+*Default:*
+the compiler selected by ` blood-nix `
+
+*Declared by:*
+ - [modules/languages/blood.nix](../../modules/languages/blood.nix)
+
+
+
+## languages.blood.import
+
+
+
+Build a Blood project with the configured compiler for use in ` outputs `.
+Pass the project directory and arguments to ` buildBloodPackage `, including
+` pname ` and ` version `. The builder runs checks and tests by default.
+
+```nix
+outputs.app = config.languages.blood.import ./. {
+  pname = "app";
+  version = "0.1.0";
+};
+```
+
+
+
+*Type:*
+function that evaluates to a(n) function that evaluates to a(n) package *(read only)*
+
+
+
+*Default:*
+a function that builds a Blood package with ` blood-nix `
+
+*Declared by:*
+ - [modules/languages/blood.nix](../../modules/languages/blood.nix)
+
+
+
+## languages.blood.projectRoot
+
+
+
+Directory containing the Blood workspace or package manifest and any ` package.lock `.
+
+
+
+*Type:*
+absolute path
+
+
+
+*Default:*
+
+```nix
+config.devenv.root
+```
+
+*Declared by:*
+ - [modules/languages/blood.nix](../../modules/languages/blood.nix)
+
+
+
+## languages.blood.seedDeps
+
+
+
+Populate Blood’s package cache from supported ` package.lock ` entries on
+shell entry using blood-nix. Disable this for private dependencies.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/languages/blood.nix](../../modules/languages/blood.nix)
+
+
+
+## languages.blood.version
+
+
+
+The Blood release to use. By default, blood-nix reads the toolchain pin in
+` workspace.blood ` or ` package.blood `, then the Blood release in ` package.lock `,
+falling back to its default release.
+
+
+
+*Type:*
+null or string
+
+
+
+*Default:*
+
+```nix
+null
+```
+
+
+
+*Example:*
+
+```nix
+"0.0.24"
+```
+
+*Declared by:*
+ - [modules/languages/blood.nix](../../modules/languages/blood.nix)
+
+
+
 ## languages.dang.enable
 
 

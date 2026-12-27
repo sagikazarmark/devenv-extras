@@ -29,6 +29,7 @@ Then enable the modules you need in `devenv.nix`:
 
 {
   languages.dang.enable = true;
+  # languages.blood.enable = true;
   # languages.tailwindcss.enable = true;
   # languages.php.frankenphp.enable = true;
   # languages.rust.dist.enable = true;
@@ -776,6 +777,56 @@ It serves the Chrome DevTools Protocol by default. Add `webdriver` to
 `browsers.lightpanda.serve.protocols` for WebDriver BiDi and classic WebDriver
 sessions on the same port, and pass more `lightpanda serve` flags in
 `browsers.lightpanda.serve.extraArgs`.
+
+### Blood
+
+Add [blood-nix](https://github.com/grisetio/blood-nix) to your project's
+`devenv.yaml`:
+
+```sh
+devenv inputs add blood-nix github:grisetio/blood-nix --follows nixpkgs
+```
+
+Then enable [Blood](https://github.com/anomalyco/blood) in `devenv.nix`:
+
+```nix
+languages.blood.enable = true;
+```
+
+The shell includes Blood, Git, LLD and, on Linux, Clang. Blood supports
+`x86_64-linux` (x86-64-v3), `aarch64-linux` and `aarch64-darwin` (macOS 15+).
+Use `blood test` to run tests and `blood lsp` for your editor.
+
+The compiler comes from the
+`toolchain` pin in `workspace.blood` or `package.blood`, then the Blood release
+in `package.lock`, then the default release in your locked `blood-nix` input.
+Set `languages.blood.projectRoot` if the project is in a subdirectory, or
+`languages.blood.version` to override the pin.
+
+On shell entry, blood-nix populates Blood's cache with supported dependencies
+from `package.lock` so `blood test --frozen` can run offline. Set
+`languages.blood.seedDeps = false` for private dependencies.
+
+To build a package with `devenv build outputs.hello`, pass the project directory
+and [buildBloodPackage arguments](https://github.com/grisetio/blood-nix#build-a-blood-package)
+to `languages.blood.import`:
+
+```nix
+{ config, ... }:
+
+{
+  languages.blood.enable = true;
+
+  outputs.hello = config.languages.blood.import ./. {
+    pname = "hello";
+    version = "0.1.0";
+  };
+}
+```
+
+`languages.blood.package` overrides the compiler for the shell and builds.
+With a package override you can omit the `blood-nix` input if you only need
+the compiler. The extra tools, cache setup and `import` helper need the input.
 
 ### Tailwind CSS
 
