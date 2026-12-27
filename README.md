@@ -55,6 +55,50 @@ package explicitly.
 If you only need modules that do not require an overlay, you can also add
 `flake: false` to the `extras` input.
 
+## Release artifacts
+
+Enable the `release` or `default` overlay in `devenv.yaml` to use
+`pkgs.mkReleaseArtifacts`. Choose the output name in `devenv.nix`:
+
+```nix
+{ config, pkgs, ... }:
+
+{
+  outputs.release = pkgs.mkReleaseArtifacts {
+    name = "mytool";
+    version = "1.2.3";
+    binaries = {
+      x86_64-linux = config.outputs.app-x86_64-linux;
+      aarch64-linux = config.outputs.app-aarch64-linux;
+    };
+    archive.extraFiles.LICENSE = ./LICENSE;
+    artifacts."worker.tar.gz" = "${config.outputs.cloudflare}/worker.tar.gz";
+    checksums = "individual";
+  };
+}
+```
+
+`devenv build outputs.release` produces a flat directory of files to upload.
+For a local `result` symlink, run:
+
+```sh
+out=$(devenv build --no-tui outputs.release | jq -er '."outputs.release"')
+nix build "$out" --out-link result
+```
+
+- `binaries` maps target labels to packages. Each executable in `bin/` gets
+  its own reproducible `<binary>_<version>_<target>.tar.gz`, with the executable
+  and any `archive.extraFiles` at the archive root. Use binaries that run
+  outside the Nix store: packaging does not bundle their dependencies.
+- `artifacts` maps upload names to existing files, copied as-is. Either
+  `artifacts` or `binaries` can be used alone. `name` names the Nix output.
+- `checksums` defaults to `"none"`. `"individual"` writes a `.sha256` file
+  alongside each asset; `"combined"` writes one `SHA256SUMS`. Both work
+  with `sha256sum --check` from the output directory.
+
+The builder also works in a plain flake with `overlays.release`. Attest and
+publish the resulting files in your release workflow.
+
 ## Options
 
 ### CI
