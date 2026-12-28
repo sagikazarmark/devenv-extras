@@ -96,8 +96,8 @@ nix build "$out" --out-link result
   alongside each asset; `"combined"` writes one `SHA256SUMS`. Both work
   with `sha256sum --check` from the output directory.
 
-The builder also works in a plain flake with `overlays.release`. Attest and
-publish the resulting files in your release workflow.
+In a plain flake, use `extras.lib.mkReleaseArtifacts pkgs` directly or enable
+`overlays.release`. Attest and publish the resulting files in your release workflow.
 
 ## Options
 
