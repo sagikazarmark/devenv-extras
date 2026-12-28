@@ -78,7 +78,18 @@ Enable the `release` or `default` overlay in `devenv.yaml` to use
 }
 ```
 
-`devenv build outputs.release` produces a flat directory of files to upload.
+Build the full release or just one of the keys from `binaries`:
+
+```sh
+devenv build outputs.release
+devenv build outputs.release.targets.x86_64-linux
+```
+
+Each `release.targets.<target>` is an independent derivation. It packages only
+that target's executables and `archive.extraFiles`, with checksums scoped to
+that target. The full release collects those archives and any standalone
+`artifacts` into a flat directory and computes checksums over the entire set.
+
 For a local `result` symlink, run:
 
 ```sh

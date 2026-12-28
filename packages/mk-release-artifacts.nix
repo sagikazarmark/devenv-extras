@@ -49,6 +49,31 @@ let
       exit 1
     fi
   '';
+
+  writeChecksums = ''
+    cd "$out"
+    ${lib.optionalString (checksums == "individual") ''
+      for asset in *; do
+        sha256sum -- "$asset" > "$asset.sha256"
+      done
+    ''}
+    ${lib.optionalString (checksums == "combined") ''
+      sha256sum -- * > SHA256SUMS
+    ''}
+  '';
+
+  releaseName = "${component name}-release-${component version}";
+  targets = lib.mapAttrs (
+    target: package:
+    runCommand "${releaseName}-${component target}" { } ''
+      set -o noclobber -o pipefail
+      export LC_ALL=C
+      mkdir "$out" stage
+      ${copyFiles "stage" (archive.extraFiles or { })}
+      ${packageTarget target package}
+      ${writeChecksums}
+    ''
+  ) binaries;
 in
 assert lib.assertMsg (
   binaries != { } || artifacts != { }
@@ -61,22 +86,18 @@ assert lib.assertMsg (builtins.elem checksums [
 assert lib.assertMsg (
   (archive.format or "tar.gz") == "tar.gz"
 ) "mkReleaseArtifacts: only tar.gz is supported";
-runCommand "${component name}-release-${component version}" { } ''
+runCommand releaseName { passthru = { inherit targets; }; } ''
   # Never overwrite an artifact with a generated archive or checksum.
   set -o noclobber -o pipefail
   export LC_ALL=C
-  mkdir "$out" stage
+  mkdir "$out"
   ${copyFiles "$out" artifacts}
-  ${copyFiles "stage" (archive.extraFiles or { })}
-  ${lib.concatStrings (lib.mapAttrsToList packageTarget binaries)}
 
-  cd "$out"
-  ${lib.optionalString (checksums == "individual") ''
-    for asset in *; do
-      sha256sum -- "$asset" > "$asset.sha256"
+  # Collect only archives: the release checksums also cover standalone artifacts.
+  for dir in ${lib.escapeShellArgs (lib.attrValues targets)}; do
+    for asset in "$dir"/*.tar.gz; do
+      cat "$asset" > "$out/''${asset##*/}"
     done
-  ''}
-  ${lib.optionalString (checksums == "combined") ''
-    sha256sum -- * > SHA256SUMS
-  ''}
+  done
+  ${writeChecksums}
 ''
