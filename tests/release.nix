@@ -15,6 +15,17 @@ let
     version = "1.2.3";
     artifacts."worker.tar.gz" = worker;
   };
+  mustNotBuild = pkgs.runCommand "unrelated-release-input" { } "exit 1";
+  isolated = pkgs.mkReleaseArtifacts {
+    name = "example";
+    version = "1.2.3";
+    binaries = {
+      x86_64-linux = tools;
+      aarch64-darwin = mustNotBuild;
+    };
+    archive.extraFiles.LICENSE = license;
+    artifacts."worker.tar.gz" = mustNotBuild;
+  };
   build =
     checksums:
     pkgs.mkReleaseArtifacts {
@@ -34,6 +45,22 @@ pkgs.runCommand "check-release-artifacts" { } ''
   test "$(ls)" = worker.tar.gz
   test ! -L worker.tar.gz
   cmp worker.tar.gz ${worker}
+
+  cd ${isolated.targets.x86_64-linux}
+  test "$(ls | wc -l)" -eq 2
+  for file in hello alias; do
+    archive="''${file}_1.2.3_x86_64-linux.tar.gz"
+    cmp "$archive" "${build "combined"}/$archive"
+  done
+
+  cd ${(build "combined").targets.aarch64-darwin}
+  test "$(ls | wc -l)" -eq 3
+  test "$(wc -l < SHA256SUMS)" -eq 2
+  sha256sum --check SHA256SUMS
+
+  cd ${(build "individual").targets.x86_64-linux}
+  test "$(ls | wc -l)" -eq 4
+  sha256sum --check ./*.sha256
 
   cd ${build "combined"}
   test "$(ls | wc -l)" -eq 6

@@ -23,10 +23,12 @@
       # Build helpers, which are not packages.
       buildersFor = pkgs: {
         buildPhpRustExtension = pkgs.callPackage ./modules/integrations/php-ext-rs/build.nix { };
-        mkReleaseArtifacts = pkgs.callPackage ./packages/mk-release-artifacts.nix { };
+        mkReleaseArtifacts = self.lib.mkReleaseArtifacts pkgs;
       };
     in
     {
+      lib.mkReleaseArtifacts = pkgs: pkgs.callPackage ./packages/mk-release-artifacts.nix { };
+
       overlays.dang = final: _prev: {
         inherit (packagesFor final) dang;
       };
