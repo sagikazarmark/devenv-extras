@@ -114,6 +114,10 @@ In a plain flake, use `extras.lib.mkReleaseArtifacts pkgs` directly or enable
 
 ### CI
 
+Automatic CI detection and GitHub Actions metadata use `builtins.getEnv`.
+With devenv 2.5 or later, set `impure: true` in `devenv.yaml` or pass
+`--impure` on the command line to let Nix read the runner's environment.
+
 Use the `ci` module argument to check for CI (`ci.enabled`) or specifically
 for GitHub Actions (`ci.github.enabled`):
 

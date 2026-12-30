@@ -1,0 +1,12 @@
+inputs:
+  nixpkgs:
+    url: github:cachix/devenv-nixpkgs/rolling
+  devenv-extras:
+    url: github:sagikazarmark/devenv-extras
+
+imports:
+  - devenv-extras/modules
+
+# CI detection reads the runner's environment with builtins.getEnv.
+impure: true
+strict_ports: true
