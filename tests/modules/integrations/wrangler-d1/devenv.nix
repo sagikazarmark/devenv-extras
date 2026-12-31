@@ -15,13 +15,19 @@ in
   wrangler = {
     enable = true;
     dev = {
+      # Keep the default ports free for the next fixture while these sockets close.
+      reader = {
+        port = 8789;
+        inspectorPort = 9231;
+      };
       writer = {
+        port = 8790;
+        inspectorPort = 9232;
         environment = "dev";
         persistTo = reader.persistTo;
         vars.SELF_URL = writer.url;
         d1.migrate = [ "DB" ];
       };
-      reader = { };
     };
   };
 

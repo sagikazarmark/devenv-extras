@@ -4,8 +4,8 @@ set -euo pipefail
 lightpanda version
 test "$LIGHTPANDA_DISABLE_TELEMETRY" = true
 
-# fetch runs the page's JavaScript before dumping it.
-lightpanda fetch --dump html "$SITE_URL" | grep -q 'Hello from JavaScript'
+# Check the rendered greeting and drain the dump so Lightpanda can finish writing.
+lightpanda fetch --dump html "$SITE_URL" | grep -F '>Hello from JavaScript</p>' >/dev/null
 
 # CDP: Puppeteer reads the WebSocket URL from /json/version.
 npm ci --no-audit --no-fund

@@ -16,6 +16,11 @@ in
     enable = true;
     package = inputs.nix-restate.packages.${pkgs.stdenv.hostPlatform.system}.restate-bin;
 
+    # Keep ports distinct across Restate fixtures while previous sockets close.
+    port = 8280;
+    adminPort = 9270;
+    nodePort = 5322;
+
     deployments = {
       greeter = {
         uri = "http://127.0.0.1:9080";
